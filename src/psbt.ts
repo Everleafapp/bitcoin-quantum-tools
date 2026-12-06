@@ -6,8 +6,11 @@
 import * as btc from "@scure/btc-signer";
 import { base64, hex } from "@scure/base";
 
-/** Read a PSBT from base64 or hex. */
-export function decodePsbt(input: string | Uint8Array): btc.Transaction {
+/**
+ * Read a PSBT from base64 or hex. `bareKeyInputs` accepts p2pk inputs, which @scure/btc-signer otherwise rejects
+ * ("non-wrapped pk"); it turns off only the redeem/witness-script consistency checks, which p2pk inputs do not have.
+ */
+export function decodePsbt(input: string | Uint8Array, o: { bareKeyInputs?: boolean } = {}): btc.Transaction {
   let bytes: Uint8Array;
   if (typeof input !== "string") bytes = input;
   else {
@@ -22,7 +25,7 @@ export function decodePsbt(input: string | Uint8Array): btc.Transaction {
     }
   }
   // BIP-174: unknown key-value pairs must be kept, so a PSBT passes through this tool unchanged.
-  return btc.Transaction.fromPSBT(bytes, { allowUnknown: true });
+  return btc.Transaction.fromPSBT(bytes, { allowUnknown: true, ...(o.bareKeyInputs ? { disableScriptCheck: true } : {}) });
 }
 
 export interface PsbtSummary {

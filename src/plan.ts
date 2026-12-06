@@ -172,7 +172,10 @@ export async function planMove(o: PlanOptions): Promise<MovePlan> {
   const psbts: PlannedPsbt[] = [];
   for (const [n, set] of sets.entries()) {
     const dest = o.destinations[n];
-    const tx = new btc.Transaction({ version: 2, lockTime });
+    // p2pk inputs need the library's script checks off (it only accepts keys wrapped in p2sh/p2wsh); such a
+    // transaction carries no redeem or witness scripts for those checks to look at.
+    const bareKeyInputs = set.some((u) => u.type === "p2pk");
+    const tx = new btc.Transaction({ version: 2, lockTime, ...(bareKeyInputs ? { disableScriptCheck: true } : {}) });
     for (const u of set) tx.addInput(await buildInput(u, o.chain, warnings));
     const sizes = set.map((u) => inputSize(u.type, u.type === "p2sh" && !!u.origin?.redeemScript));
     const est = estimateVsize(sizes, [dest.type]);
@@ -189,7 +192,7 @@ export async function planMove(o: PlanOptions): Promise<MovePlan> {
 
     // Check the result the way a signer would read it.
     const psbt = psbtToBase64(tx);
-    const back = decodePsbt(psbt);
+    const back = decodePsbt(psbt, { bareKeyInputs });
     assertUnsigned(back);
     const s = summarisePsbt(back);
     if (s.fee !== null && s.fee !== fee) throw new Error("internal: the PSBT's fee does not match the plan");

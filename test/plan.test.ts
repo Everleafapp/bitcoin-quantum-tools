@@ -132,3 +132,19 @@ test("a previous transaction that does not match the coin is refused", async () 
   const { chain: c2 } = chainWith([wrongAmount]);
   await assert.rejects(planMove({ utxos: [{ ...u, txid: wrongAmount.txid }], destinations: [FRESH], feeRate: 1, net, chain: c2 }), /does not match/);
 });
+
+test("p2pk coins (early mining rewards) can be planned; the PSBT carries the full previous transaction", async () => {
+  const key = parseAddress(
+    "04678afdb0fe5548271967f1a67130b7105cd6a828e03909a67962e0ea1f61deb649f6bc3f4cef38c4f35504e51ec112de5c384df7ba0b8d578a4c702b6bf11d5f",
+  )!;
+  const { u, p } = utxo(key, 5_000_000_000n, 11);
+  const { chain } = chainWith([p]);
+  const plan = await planMove({ utxos: [u], destinations: [FRESH], feeRate: 1, net, chain });
+  assert.equal(plan.psbts[0].vbytes, 155);
+  assert.ok(plan.warnings.some((w) => /p2pk need your wallet/.test(w)));
+  const tx = decodePsbt(plan.psbts[0].psbt, { bareKeyInputs: true });
+  assert.ok(tx.getInput(0).nonWitnessUtxo);
+  assert.equal(summarisePsbt(tx).fee, 155n);
+  // Without the option the library refuses bare-key inputs, as documented in decodePsbt.
+  assert.throws(() => decodePsbt(plan.psbts[0].psbt), /non-wrapped pk/);
+});
