@@ -7,6 +7,7 @@
  */
 import { explainCommand } from "./explain.js";
 import { auditCommand } from "./audit.js";
+import { planMoveCommand } from "./plan-move.js";
 import { defaultIo, UsageError, type Io } from "./util.js";
 import { PrivateKeyRefused } from "../secrets.js";
 import { VERSION } from "../index.js";
@@ -30,6 +31,7 @@ type Command = (argv: string[], io: Io) => Promise<number>;
 export const COMMANDS: Record<string, Command> = {
   explain: explainCommand,
   audit: auditCommand,
+  "plan-move": planMoveCommand,
 };
 
 export async function main(argv: string[], io: Io = defaultIo): Promise<number> {
