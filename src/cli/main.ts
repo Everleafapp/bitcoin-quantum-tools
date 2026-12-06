@@ -6,6 +6,7 @@
  *   plan-move ...            an unsigned PSBT moving those coins to fresh addresses
  */
 import { explainCommand } from "./explain.js";
+import { auditCommand } from "./audit.js";
 import { defaultIo, UsageError, type Io } from "./util.js";
 import { PrivateKeyRefused } from "../secrets.js";
 import { VERSION } from "../index.js";
@@ -28,6 +29,7 @@ type Command = (argv: string[], io: Io) => Promise<number>;
 
 export const COMMANDS: Record<string, Command> = {
   explain: explainCommand,
+  audit: auditCommand,
 };
 
 export async function main(argv: string[], io: Io = defaultIo): Promise<number> {
