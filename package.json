@@ -34,7 +34,8 @@
     "build": "tsc -p tsconfig.json",
     "test": "tsc -p tsconfig.test.json && node --test build/test/*.test.js",
     "clean": "rm -rf dist build",
-    "prepare": "npm run build"
+    "prepare": "npm run build",
+    "smoke": "tsc -p tsconfig.test.json && node build/scripts/smoke.js"
   },
   "engines": {
     "node": ">=20.19"
