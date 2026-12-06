@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { hex } from "@scure/base";
-import { parseAddress } from "../src/address.js";
+import { parseAddress, classifyScript, keysInScript } from "../src/address.js";
 
 // BIP-173 / BIP-350 / BIP-86 example addresses and their scriptPubKeys.
 const cases: [string, string, string][] = [
@@ -55,4 +55,37 @@ test("invalid addresses are refused (BIP-173 and BIP-350 invalid vectors)", () =
   ]) {
     assert.equal(parseAddress(bad), null, bad);
   }
+});
+
+// The genesis block's coinbase key (p2pk, uncompressed).
+const GENESIS_KEY =
+  "04678afdb0fe5548271967f1a67130b7105cd6a828e03909a67962e0ea1f61deb649f6bc3f4cef38c4f35504e51ec112de5c384df7ba0b8d578a4c702b6bf11d5f";
+
+test("a raw public key parses as p2pk with the key in the script", () => {
+  const a = parseAddress(GENESIS_KEY);
+  assert.ok(a);
+  assert.equal(a.type, "p2pk");
+  assert.equal(hex.encode(a.script), `41${GENESIS_KEY}ac`);
+  assert.equal(parseAddress("02" + "11".repeat(32))?.type, "p2pk");
+  assert.equal(parseAddress("05" + "11".repeat(32)), null);
+});
+
+test("output scripts are classified, including the ones without an address", () => {
+  assert.equal(classifyScript(hex.decode(`41${GENESIS_KEY}ac`)), "p2pk");
+  for (const [addr, type] of cases) assert.equal(classifyScript(parseAddress(addr)!.script), type);
+  assert.equal(classifyScript(hex.decode("6a0461626364")), "op_return");
+  const k1 = "02" + "aa".repeat(32);
+  const k2 = "03" + "bb".repeat(32);
+  assert.equal(classifyScript(hex.decode(`5121${k1}21${k2}52ae`)), "p2ms");
+  assert.equal(classifyScript(hex.decode(`5221${k1}21${k2}51ae`)), "unknown"); // m > n
+  assert.equal(classifyScript(hex.decode("5220" + "00".repeat(32))), "unknown"); // witness v2: not active
+});
+
+test("keys written in the script itself: p2pk, bare multisig, Taproot", () => {
+  const k1 = "02" + "aa".repeat(32);
+  const k2 = "03" + "bb".repeat(32);
+  assert.deepEqual(keysInScript(hex.decode(`5121${k1}21${k2}52ae`)).map(hex.encode), [k1, k2]);
+  assert.deepEqual(keysInScript(hex.decode(`41${GENESIS_KEY}ac`)).map(hex.encode), [GENESIS_KEY]);
+  assert.equal(keysInScript(parseAddress(cases[4][0])!.script)[0].length, 32);
+  assert.deepEqual(keysInScript(parseAddress(cases[0][0])!.script), []);
 });
