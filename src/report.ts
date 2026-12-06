@@ -43,7 +43,7 @@ export function formatAudit(r: AuditReport | ScanReport, o: { all?: boolean } = 
   out.push("");
   if (r.exposedUtxos.length) {
     out.push(`Coins behind a revealed public key: ${r.exposedUtxos.length}, ${describeSats(r.totals.atRisk)}`);
-    for (const u of r.exposedUtxos) out.push(`  ${u.txid}:${u.vout}  ${formatBtc(u.value).padStart(14)} BTC  ${u.type}  ${u.address}${u.confirmed ? "" : "  (unconfirmed)"}`);
+    for (const u of r.exposedUtxos) out.push(`  ${`${u.txid}:${u.vout}`.padEnd(70)}  ${formatBtc(u.value).padStart(14)} BTC  ${u.type}  ${u.address}${u.confirmed ? "" : "  (unconfirmed)"}`);
     out.push("", 'Next: "plan-move" builds an unsigned PSBT that moves them to a fresh address from your wallet.');
   } else out.push("No coins found behind a revealed public key.");
   if (r.totals.hidden > 0n) out.push(`Held on addresses whose key is still hidden: ${describeSats(r.totals.hidden)}. Leave them; spend each address in full when you move.`);
@@ -59,7 +59,7 @@ export function formatPlan(p: MovePlan, o: { dryRun?: boolean; files?: string[] 
   ];
   p.psbts.forEach((x, n) => {
     out.push(`PSBT ${n + 1}${o.files?.[n] ? `: ${o.files[n]}` : ""}`);
-    for (const i of x.inputs) out.push(`  in   ${i.txid}:${i.vout}  ${formatBtc(i.value).padStart(14)} BTC  ${i.type}  ${i.address}${i.path ? `  ${i.path}` : ""}`);
+    for (const i of x.inputs) out.push(`  in   ${`${i.txid}:${i.vout}`.padEnd(70)}  ${formatBtc(i.value).padStart(14)} BTC  ${i.type}  ${i.address}${i.path ? `  ${i.path}` : ""}`);
     out.push(`  out  ${x.destination}  ${formatBtc(x.send)} BTC (${explainType(x.destinationType).name})`);
     out.push(`  fee  ${describeSats(x.fee)} for ~${x.vbytes} vB (${x.effectiveRate.toFixed(2)} sat/vB)${x.sizeAssumed ? ", size partly estimated" : ""}`);
     out.push("");

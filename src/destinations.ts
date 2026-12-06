@@ -54,7 +54,7 @@ export async function checkDestinations(inputs: readonly string[], o: Destinatio
     addresses.push(a);
   }
   if (!o.chain) {
-    warnings.push("Destinations were not checked for past use (offline). Make sure each one has never received or sent coins.");
+    warnings.push("Destinations were not checked for past use. Make sure each one has never received or sent coins.");
     return { addresses, freshChecked: false, warnings };
   }
   for (const a of addresses) {
