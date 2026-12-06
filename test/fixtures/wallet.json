@@ -1,0 +1,25 @@
+{
+  "_comment": "Offline Esplora answers for test/audit.test.ts. Addresses are public BIP test-vector addresses; the activity is invented.",
+  "addresses": {
+    "bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu": {
+      "stats": { "chain": [2, 150000, 1, 50000], "mempool": [0, 0, 0, 0] },
+      "utxo": [{ "txid": "1111111111111111111111111111111111111111111111111111111111111111", "vout": 1, "value": 100000, "status": { "confirmed": true, "block_height": 850000 } }]
+    },
+    "bc1qnjg0jd8228aq7egyzacy8cys3knf9xvrerkf9g": {
+      "stats": { "chain": [1, 70000, 0, 0], "mempool": [0, 0, 0, 0] },
+      "utxo": [{ "txid": "2222222222222222222222222222222222222222222222222222222222222222", "vout": 0, "value": 70000, "status": { "confirmed": true, "block_height": 850001 } }]
+    },
+    "bc1p5cyxnuxmeuwuvkwfem96lqzszd02n6xdcjrs20cac6yqjjwudpxqkedrcr": {
+      "stats": { "chain": [1, 42000, 0, 0], "mempool": [0, 0, 0, 0] },
+      "utxo": [{ "txid": "3333333333333333333333333333333333333333333333333333333333333333", "vout": 2, "value": 42000, "status": { "confirmed": true, "block_height": 850002 } }]
+    },
+    "1LqBGSKuX5yYUonjxT5qGfpUsXKYYWeabA": {
+      "stats": { "chain": [1, 9000, 0, 0], "mempool": [0, 0, 1, 9000] },
+      "utxo": []
+    },
+    "bc1q8c6fshw2dlwun7ekn9qwf37cu2rn755upcp6el": {
+      "stats": { "chain": [0, 0, 0, 0], "mempool": [0, 0, 0, 0] },
+      "utxo": []
+    }
+  }
+}
