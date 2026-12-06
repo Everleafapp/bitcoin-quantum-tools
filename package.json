@@ -20,6 +20,9 @@
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "bin": {
+    "bitcoin-quantum-tools": "./dist/cli/bin.js"
+  },
   "files": [
     "dist",
     "README.md",
