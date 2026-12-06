@@ -1,0 +1,49 @@
+{
+  "name": "bitcoin-quantum-tools",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Watch-only Bitcoin tools for quantum exposure: classify address types, audit wallets for coins behind revealed public keys, and plan an unsigned PSBT that moves them to fresh addresses.",
+  "keywords": [
+    "bitcoin",
+    "quantum",
+    "post-quantum",
+    "psbt",
+    "bip-174",
+    "bip-360",
+    "p2mr",
+    "watch-only",
+    "esplora",
+    "descriptor"
+  ],
+  "license": "MIT",
+  "author": "Leaf <leaf@everleaf-app.xyz>",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "SECURITY.md",
+    "docs"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "tsc -p tsconfig.test.json && node --test build/test/*.test.js",
+    "clean": "rm -rf dist build",
+    "prepare": "npm run build"
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "dependencies": {
+    "@noble/hashes": "2.4.0",
+    "@scure/base": "2.4.0",
+    "@scure/bip32": "2.4.0",
+    "@scure/btc-signer": "2.4.1"
+  },
+  "devDependencies": {
+    "@types/node": "20.19.43",
+    "typescript": "5.9.3"
+  }
+}

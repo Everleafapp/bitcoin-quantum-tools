@@ -1,0 +1,10 @@
+node_modules/
+dist/
+build/
+*.log
+.DS_Store
+.env
+.env.*
+# Signed or unsigned transactions you make with the CLI stay on your machine.
+*.psbt
+plans/
