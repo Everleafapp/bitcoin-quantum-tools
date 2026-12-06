@@ -33,6 +33,8 @@ export class EsploraError extends Error {
   constructor(
     message: string,
     readonly status?: number,
+    /** The start of the server's error body, for 4xx answers. */
+    readonly detail?: string,
   ) {
     super(message);
     this.name = "EsploraError";
@@ -117,7 +119,11 @@ export class Esplora {
         signal: ac.signal,
       });
       if (!r.ok) {
-        const err = new EsploraError(`${host(url)}: HTTP ${r.status}`, r.status) as EsploraError & { retryAfterMs?: number };
+        let detail: string | undefined;
+        if (r.status >= 400 && r.status < 500 && r.status !== 429) detail = (await r.text().catch(() => "")).slice(0, 200);
+        const err = new EsploraError(`${host(url)}: HTTP ${r.status}${detail ? ` (${detail})` : ""}`, r.status, detail) as EsploraError & {
+          retryAfterMs?: number;
+        };
         const ra = r.headers?.get("retry-after");
         if (ra && /^\d+$/.test(ra)) err.retryAfterMs = Math.min(120_000, Number(ra) * 1000);
         throw err;
