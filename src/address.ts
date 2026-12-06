@@ -6,13 +6,18 @@
  *   p2wpkh  "bc1q..." (20 bytes)      SegWit v0, hash of a public key
  *   p2wsh   "bc1q..." (32 bytes)      SegWit v0, hash of a script
  *   p2tr    "bc1p..."                 SegWit v1 (Taproot), the output key itself
+ *   p2mr-draft      "bc1z..."         SegWit v2, 32 bytes: the BIP-360 (P2MR) draft. NOT active on Bitcoin.
+ *   witness-future  other SegWit versions reserved for future soft forks. NOT active.
  *   p2pk    (no address)              the public key itself, written as hex here (early coinbase outputs)
  *   p2ms    (no address)              bare multisig: the public keys themselves
  */
 import { base58check, bech32, bech32m, hex } from "@scure/base";
 import { sha256 } from "@noble/hashes/sha2.js";
 
-export type AddressType = "p2pk" | "p2pkh" | "p2sh" | "p2wpkh" | "p2wsh" | "p2tr";
+export type AddressType = "p2pk" | "p2pkh" | "p2sh" | "p2wpkh" | "p2wsh" | "p2tr" | "p2mr-draft" | "witness-future";
+
+/** Output types that consensus does not define yet: coins sent there today are not protected by any signature rule. */
+export const NOT_ACTIVE: ReadonlySet<AddressType> = new Set(["p2mr-draft", "witness-future"]);
 
 /** What an output script is, including the kinds that have no address. */
 export type ScriptType = AddressType | "p2ms" | "op_return" | "unknown";
@@ -80,7 +85,9 @@ function parseSegwit(s: string): ParsedAddress | null {
     if (version === 0 && program.length === 20) return { type: "p2wpkh", chain, address: lower, script, program };
     if (version === 0 && program.length === 32) return { type: "p2wsh", chain, address: lower, script, program };
     if (version === 1 && program.length === 32) return { type: "p2tr", chain, address: lower, script, program };
-    return null;
+    if (version === 0) return null; // BIP-141: v0 programs are 20 or 32 bytes only
+    if (version === 2 && program.length === 32) return { type: "p2mr-draft", chain, address: lower, script, program };
+    return { type: "witness-future", chain, address: lower, script, program };
   }
   return null;
 }
@@ -130,6 +137,8 @@ export function classifyScript(script: Uint8Array): ScriptType {
   if (n === 22 && script[0] === 0x00 && script[1] === 0x14) return "p2wpkh";
   if (n === 34 && script[0] === 0x00 && script[1] === 0x20) return "p2wsh";
   if (n === 34 && script[0] === 0x51 && script[1] === 0x20) return "p2tr";
+  if (n === 34 && script[0] === 0x52 && script[1] === 0x20) return "p2mr-draft";
+  if (n >= 4 && n <= 42 && script[0] >= 0x51 && script[0] <= 0x60 && script[1] === n - 2) return "witness-future";
   if (n > 0 && script[0] === 0x6a) return "op_return";
   if (isBareMultisig(script)) return "p2ms";
   return "unknown";

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { hex } from "@scure/base";
-import { parseAddress, classifyScript, keysInScript } from "../src/address.js";
+import { parseAddress, classifyScript, keysInScript, NOT_ACTIVE } from "../src/address.js";
 
 // BIP-173 / BIP-350 / BIP-86 example addresses and their scriptPubKeys.
 const cases: [string, string, string][] = [
@@ -49,7 +49,8 @@ test("invalid addresses are refused (BIP-173 and BIP-350 invalid vectors)", () =
     "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t5", // bad checksum
     "BC1QW508D6QEJXTDG4Y5R3ZARVARY0C5XW7Kv8f3t4", // mixed case
     "bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqh2y7hd", // v1 with bech32 checksum
-    "bc1zw508d6qejxtdg4y5r3zarvaryvaxxpcs", // v2 with bech32 checksum
+    "bc1zw508d6qejxtdg4y5r3zarvaryvg6kdaj", // v2 with a bech32 (not bech32m) checksum
+    "bc1qr508d6qejxtdg4y5r3zarvaryv98gj9p", // v0 with a 16-byte program
     "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNb", // base58 checksum
     "bc1gmk9yu", // empty program
   ]) {
@@ -78,7 +79,7 @@ test("output scripts are classified, including the ones without an address", () 
   const k2 = "03" + "bb".repeat(32);
   assert.equal(classifyScript(hex.decode(`5121${k1}21${k2}52ae`)), "p2ms");
   assert.equal(classifyScript(hex.decode(`5221${k1}21${k2}51ae`)), "unknown"); // m > n
-  assert.equal(classifyScript(hex.decode("5220" + "00".repeat(32))), "unknown"); // witness v2: not active
+  assert.equal(classifyScript(hex.decode("5220" + "00".repeat(32))), "p2mr-draft"); // witness v2: not active
 });
 
 test("keys written in the script itself: p2pk, bare multisig, Taproot", () => {
@@ -88,4 +89,25 @@ test("keys written in the script itself: p2pk, bare multisig, Taproot", () => {
   assert.deepEqual(keysInScript(hex.decode(`41${GENESIS_KEY}ac`)).map(hex.encode), [GENESIS_KEY]);
   assert.equal(keysInScript(parseAddress(cases[4][0])!.script)[0].length, 32);
   assert.deepEqual(keysInScript(parseAddress(cases[0][0])!.script), []);
+});
+
+test("BIP-360 example address parses as the P2MR draft, which is not active", () => {
+  // From bip-0360.mediawiki, "Address Format".
+  const a = parseAddress("bc1zzmv50jjgxxhww6ve4g5zpewrkjqhr06fyujpm20tuezdlxmfphcqfc80ve");
+  assert.ok(a);
+  assert.equal(a.type, "p2mr-draft");
+  assert.equal(a.script[0], 0x52);
+  assert.equal(a.program.length, 32);
+  assert.ok(NOT_ACTIVE.has(a.type));
+  assert.ok(!NOT_ACTIVE.has("p2tr"));
+});
+
+test("other future witness versions are recognised and marked not active (BIP-350 valid vectors)", () => {
+  const a = parseAddress("bc1pw508d6qejxtdg4y5r3zarvary0c5xw7kw508d6qejxtdg4y5r3zarvary0c5xw7kt5nd6y");
+  assert.equal(a?.type, "witness-future"); // v1 with a 40-byte program is not Taproot
+  assert.equal(parseAddress("bc1zw508d6qejxtdg4y5r3zarvaryvaxxpcs")?.type, "witness-future"); // v2, 16 bytes
+  const b = parseAddress("BC1SW50QGDZ25J");
+  assert.equal(b?.type, "witness-future");
+  assert.equal(b?.address, "bc1sw50qgdz25j");
+  assert.equal(classifyScript(b!.script), "witness-future");
 });
