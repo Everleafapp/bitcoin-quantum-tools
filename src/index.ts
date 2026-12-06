@@ -4,7 +4,7 @@
  * Nothing in this package handles private keys, signs or broadcasts. It reads public chain data and builds unsigned
  * PSBTs for your own wallet to check and sign.
  */
-export const VERSION = "0.0.0";
+export const VERSION = "0.1.0";
 
 export { parseAddress, classifyScript, keysInScript, NOT_ACTIVE, type AddressType, type ScriptType, type ParsedAddress, type Chain } from "./address.js";
 export { explain, explainType, EXPLANATIONS, ADDRESS_TYPES, STAY_SAFE, type Explanation, type KeyVisibility } from "./explain.js";

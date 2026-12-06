@@ -1,6 +1,6 @@
 {
   "name": "bitcoin-quantum-tools",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "Watch-only Bitcoin tools for quantum exposure: classify address types, audit wallets for coins behind revealed public keys, and plan an unsigned PSBT that moves them to fresh addresses.",
   "keywords": [
