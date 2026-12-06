@@ -137,6 +137,6 @@ export class ChainReader {
       if (typeof v !== "number" || !(v > 0)) throw new EsploraError("no fee estimate available");
       return v;
     };
-    return { fastest: at(1), halfHour: at(3), hour: at(6), economy: at(144), minimum: Math.min(1, at(144)) };
+    return { fastest: at(1), halfHour: at(3), hour: at(6), economy: at(144), minimum: 1 };
   }
 }
