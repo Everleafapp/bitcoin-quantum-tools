@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 (2026-12-07)
+
+- `explain --proposals`: a dated tracker of BIP-360 (P2MR), BIP-361 (legacy signature sunset), Hourglass, QRAMP and
+  SHRINCS, each with status, sources, the date it was last checked and what it would mean for your coins; filtered
+  by address or type, with `--json`. None is active. Library: `PROPOSALS`, `proposalsFor`.
+- `package.json`: repository, homepage and bugs fields. README no longer says the code is kept local.
+- `ci/github-actions.yml`: build, tests on Node 20, 22 and 24, and an offline run of the tracker.
+
 ## 0.1.0 (2026-12-06)
 
 First release. Not audited. Watch-only.

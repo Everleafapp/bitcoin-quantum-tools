@@ -61,6 +61,9 @@ The limits, stated plainly:
   transaction links them on-chain; `--split per-address` avoids that.
 - **BIP-360 (P2MR) is a draft.** It is not active. See [docs/BIP-360.md](docs/BIP-360.md) for its status with
   dates and sources.
+- **No quantum proposal is active.** `explain --proposals` lists BIP-360, BIP-361, Hourglass, QRAMP and SHRINCS
+  with their dates, status, sources and what each would change for your coins if it ever activated (data in
+  [src/proposals.ts](src/proposals.ts), last checked 2026-12-07).
 
 ## Install
 
@@ -73,6 +76,11 @@ node dist/cli/bin.js --help      # or: npm link, then bitcoin-quantum-tools --he
 ## Use
 
 ### explain
+
+```sh
+bitcoin-quantum-tools explain --proposals            # the tracked proposals, dated and sourced
+bitcoin-quantum-tools explain --proposals bc1p...     # only those that would affect this address type
+```
 
 ```sh
 bitcoin-quantum-tools explain bc1p5cyxnuxmeuwuvkwfem96lqzszd02n6xdcjrs20cac6yqjjwudpxqkedrcr
@@ -187,7 +195,8 @@ The suite includes:
 
 ## Status
 
-Version 0.1.0. Not audited. Kept local for now. See [SECURITY.md](SECURITY.md) and [CHANGELOG.md](CHANGELOG.md).
+Version 0.2.0. Not audited. Not published to npm; install from this repository. See [SECURITY.md](SECURITY.md) and
+[CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
