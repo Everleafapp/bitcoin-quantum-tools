@@ -1,6 +1,6 @@
 {
   "name": "bitcoin-quantum-tools",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Watch-only Bitcoin tools for quantum exposure: classify address types, audit wallets for coins behind revealed public keys, and plan an unsigned PSBT that moves them to fresh addresses.",
   "keywords": [
@@ -17,6 +17,14 @@
   ],
   "license": "MIT",
   "author": "Leaf <leaf@everleaf-app.xyz>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Everleafapp/bitcoin-quantum-tools.git"
+  },
+  "homepage": "https://github.com/Everleafapp/bitcoin-quantum-tools#readme",
+  "bugs": {
+    "url": "https://github.com/Everleafapp/bitcoin-quantum-tools/issues"
+  },
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
