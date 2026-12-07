@@ -3,6 +3,8 @@ import { ADDRESS_TYPES, EXPLANATIONS, STAY_SAFE, explain, type Explanation } fro
 import { refuseSecrets } from "../secrets.js";
 import { toJson } from "../report.js";
 import { UsageError, type Io } from "./util.js";
+import { PROPOSALS, formatProposals, proposalsFor, PROPOSALS_CHECKED } from "../proposals.js";
+import type { AddressType } from "../address.js";
 
 export const EXPLAIN_HELP = `bitcoin-quantum-tools explain [address | public key | type ...]
 
@@ -15,7 +17,9 @@ Examples:
   explain
 
 Options:
-  --json   machine-readable output`;
+  --proposals  the Bitcoin proposals about quantum computers (BIP-360, BIP-361, Hourglass, QRAMP, SHRINCS),
+               dated, with sources; with an address or type, only those that would affect it
+  --json       machine-readable output`;
 
 const VISIBLE: Record<Explanation["visibility"], string> = {
   always: "always visible",
@@ -36,8 +40,25 @@ function render(e: Explanation, subject?: string): string {
 }
 
 export async function explainCommand(argv: string[], io: Io): Promise<number> {
-  const { values, positionals } = parseArgs({ args: argv, allowPositionals: true, options: { json: { type: "boolean", default: false }, help: { type: "boolean", short: "h", default: false } } });
+  const { values, positionals } = parseArgs({ args: argv, allowPositionals: true, options: { json: { type: "boolean", default: false }, proposals: { type: "boolean", default: false }, help: { type: "boolean", short: "h", default: false } } });
   if (values.help) return io.out(EXPLAIN_HELP), 0;
+  if (values.proposals) {
+    let list = [...PROPOSALS];
+    if (positionals.length) {
+      const types = new Set(positionals.map((p) => {
+        refuseSecrets(p);
+        try {
+          return explain(p).explanation.type;
+        } catch (e) {
+          throw new UsageError(`${(e as Error).message}: ${p.slice(0, 90)}`);
+        }
+      }));
+      list = list.filter((x) => [...types].some((t) => proposalsFor(t as AddressType).includes(x)));
+    }
+    if (values.json) return io.out(toJson({ checked: PROPOSALS_CHECKED, active: [], proposals: list })), 0;
+    io.out(list.length ? formatProposals(list) : `No tracked proposal would directly affect this type (checked ${PROPOSALS_CHECKED}).`);
+    return 0;
+  }
   if (!positionals.length) {
     const list = ADDRESS_TYPES.map((t) => EXPLANATIONS[t]).concat(EXPLANATIONS.p2ms);
     if (values.json) return io.out(toJson({ types: list, summary: STAY_SAFE })), 0;
